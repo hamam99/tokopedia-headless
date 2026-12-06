@@ -1,0 +1,6 @@
+# One Tokopedia product URL per line. Lines starting with # are ignored.
+# Tracking params (?...) are stripped automatically.
+#https://www.tokopedia.com/<shop>/<product-1>
+#https://www.tokopedia.com/<shop>/<product-2>
+#https://www.tokopedia.com/ichabookstore/buku-kitab-ramuan-kampung-150-racikan-ampuh-warisan-yang-hampir-terlupakan-tinggal-petik-dari-halaman-racik-di-dapur-sendiri-173856634344469468
+#https://www.tokopedia.com/masak-apa-hari-ini/harga-spesial-bango-kecap-manis-kemasan-pouch-refill-700g-isi-6-1731111458974107010

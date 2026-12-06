@@ -14,8 +14,9 @@ Selenium, no Playwright: one Python file, about half a second per call, JSON out
   built in) to find suppliers who can deliver bulky goods locally, or whose shop you can visit.
 - **Comparing sellers.** Sort by price or rating, and weigh the results by sold counts
   ("500+ terjual"), review counts and official-store status.
-- **Watching a listing.** Run `product --json` on a schedule to track a price, a restock or
-  the end date of a discount campaign.
+- **Watching a listing.** `scripts/watch.py` polls a file of product URLs every 15 minutes and
+  pings you on Telegram when a price moves, a variant appears, or an item sells out and comes
+  back — see [Watching prices and stock](#watching-prices-and-stock).
 - **Giving an AI agent Tokopedia.** The repo is also an [agent skill](https://agentskills.io).
   Drop it into Claude Code, Codex or any agent that reads `SKILL.md`, and it can answer "find
   me a beach umbrella under Rp500.000 from a Bali seller" by itself, then open the best
@@ -93,6 +94,68 @@ Bali.
 - the specs table, full description and full-size image URLs
 
 It accepts any product URL, tracking parameters included.
+
+## Watching prices and stock
+
+`scripts/watch.py` polls a list of product URLs and sends a Telegram message when a price
+changes, a variant appears or disappears, an item sells out, or it comes back in stock.
+
+```bash
+uv run -q --script scripts/watch.py --test                  # check Telegram works
+uv run -q --script scripts/watch.py -f urls.txt             # loop, every 15 min
+uv run -q --script scripts/watch.py -f urls.txt --once      # single pass, for cron
+```
+
+`urls.txt` holds one product URL per line; blank lines and lines starting with `#` are
+ignored, and tracking parameters are stripped.
+
+Telegram credentials come from the environment:
+
+```bash
+export TELEGRAM_BOT_TOKEN=…   # token from @BotFather
+export TELEGRAM_CHAT_ID=…     # your chat id, or a group/channel id
+```
+
+Without them the watcher still runs and prints changes to the console.
+
+Other flags: `--interval` seconds between cycles (default 900, minimum 60), `--state` for the
+state file path, and `--delay-min` / `--delay-max` for the pause between products.
+
+### How it behaves
+
+- **First run:** it records each product's current price and stock silently as the baseline.
+  Alerts only start from the second check.
+- **Variants:** each variant is tracked separately, so you get
+  `Price [Khaki]: Rp214.000 → Rp199.000 (-7.0%)` rather than a single product-level number.
+- **What triggers an alert:**
+  - Any price change, including a new or removed variant.
+  - Sold out, and back in stock.
+  - Plain quantity changes (730 → 727) are silent by default, because they happen with every
+    sale. Add `--any-stock-change` to get them anyway.
+- **State:** last-seen values are saved in `watch_state.json` (atomic writes). A restart doesn't
+  repeat alerts or lose the baseline.
+- **Live editing:** the URL file is re-read every cycle, so you can add or remove products while
+  it runs.
+- **Failures:** if one product fails 5 checks in a row, you get a single "can't fetch" warning,
+  which usually means the listing was removed or you're being blocked.
+- **Being gentle:**
+  - There's a minimum interval of 60 seconds.
+  - A random 2–5 second pause separates products.
+  - The interval has ±10% jitter. Heavy crawling is the fastest way to get these endpoints
+    locked down, as noted in [Limits](#limits).
+
+### Running it 24/7
+
+A free VPS isn't ideal, because datacenter IPs are untested against Akamai and may get blocked
+(see [Limits](#limits)). A home machine or Raspberry Pi is the safer bet.
+
+For cron, use `--once` every 15 minutes:
+
+```cron
+*/15 * * * * cd /path/to/tokopedia-headless && TELEGRAM_BOT_TOKEN=… TELEGRAM_CHAT_ID=… uv run -q --script scripts/watch.py -f urls.txt --once
+```
+
+Or keep the loop mode running under systemd or tmux.
 
 ## How it works without a browser
 
