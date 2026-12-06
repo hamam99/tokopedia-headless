@@ -109,11 +109,12 @@ uv run -q --script scripts/watch.py -f urls.txt --once      # single pass, for c
 `urls.txt` holds one product URL per line; blank lines and lines starting with `#` are
 ignored, and tracking parameters are stripped.
 
-Telegram credentials come from the environment:
+Update telegram credential in file watch.py:
 
-```bash
-export TELEGRAM_BOT_TOKEN=…   # token from @BotFather
-export TELEGRAM_CHAT_ID=…     # your chat id, or a group/channel id
+```python
+TELEGRAM_BOT_TOKEN = ""  # telegram bot token
+TELEGRAM_CHAT_ID = ""  # telegram chat id
+
 ```
 
 Without them the watcher still runs and prints changes to the console.
