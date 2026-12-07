@@ -108,6 +108,8 @@ export TELEGRAM_CHAT_ID="123456789"
 changes, a variant appears or disappears, an item sells out, or it comes back in stock.
 
 ```bash
+# update the file urls.txt First
+
 uv run -q --script scripts/watch.py --test                  # check Telegram works
 uv run -q --script scripts/watch.py -f urls.txt             # loop, every 15 min
 uv run -q --script scripts/watch.py -f urls.txt --once      # single pass, for cron
