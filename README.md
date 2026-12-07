@@ -97,6 +97,13 @@ It accepts any product URL, tracking parameters included.
 
 ## Watching prices and stock
 
+Update telegram credential in file watch.py:
+
+```bash
+export TELEGRAM_BOT_TOKEN="123456:ABC..."
+export TELEGRAM_CHAT_ID="123456789"
+```
+
 `scripts/watch.py` polls a list of product URLs and sends a Telegram message when a price
 changes, a variant appears or disappears, an item sells out, or it comes back in stock.
 
@@ -108,14 +115,6 @@ uv run -q --script scripts/watch.py -f urls.txt --once      # single pass, for c
 
 `urls.txt` holds one product URL per line; blank lines and lines starting with `#` are
 ignored, and tracking parameters are stripped.
-
-Update telegram credential in file watch.py:
-
-```python
-TELEGRAM_BOT_TOKEN = ""  # telegram bot token
-TELEGRAM_CHAT_ID = ""  # telegram chat id
-
-```
 
 Without them the watcher still runs and prints changes to the console.
 

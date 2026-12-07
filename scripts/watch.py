@@ -7,7 +7,6 @@
 Watch Tokopedia products for price / stock changes and notify via Telegram.
 
   watch.py --file urls.txt                  # loop forever, check every 15 min
-
   watch.py --file urls.txt --once           # single pass (for cron / systemd timer)
   watch.py --test                           # send a test Telegram message
 
@@ -42,9 +41,6 @@ import toko  # noqa: E402
 FAIL_ALERT_AFTER = 5  # consecutive failures before a "can't fetch" alert
 MIN_INTERVAL = 60  # seconds; be gentle with Tokopedia
 SINGLE = "(single)"  # variant key for products without variants
-
-TELEGRAM_BOT_TOKEN = ""  # telegram bot token
-TELEGRAM_CHAT_ID = ""  # telegram chat id
 
 
 def log(msg):
@@ -152,13 +148,15 @@ def diff(old, new, any_stock_change):
 
 
 def telegram_configured():
-    return bool(TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)
+    return bool(
+        os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID")
+    )
 
 
 def send_telegram(text):
     """text is HTML (parse_mode=HTML). Returns True on success."""
-    token = TELEGRAM_BOT_TOKEN
-    chat = TELEGRAM_CHAT_ID
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chat = os.environ.get("TELEGRAM_CHAT_ID")
     if not (token and chat):
         log(
             "telegram not configured; message was:\n"
